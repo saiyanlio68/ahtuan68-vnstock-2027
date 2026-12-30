@@ -1,0 +1,50 @@
+name: Daily VNStock 2027 Auto-Scan (AhTuan68)
+
+on:
+  schedule:
+    # 11:35 sáng (GMT+7) Thứ 2 - Thứ 6 (chốt phiên sáng)
+    - cron: "35 4 * * 1-5"
+    # 15:15 chiều (GMT+7) Thứ 2 - Thứ 6 (sau phiên ATC)
+    - cron: "15 8 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-vnstock-scan
+  cancel-in-progress: false
+
+jobs:
+  scan-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run 4-Layer 2027 Market Screener
+        run: python -m src.screener --top 60
+
+      - name: Build Mobile PWA JSON payload
+        run: python -m src.build_pwa_data
+
+      - name: Commit and push updated data to GitHub Pages
+        run: |
+          git config user.name "AhTuan68 Auto-Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/data/latest.json
+          if git diff --staged --quiet; then
+            echo "Không có thay đổi dữ liệu mới."
+          else
+            git commit -m "chore(data): auto-update VNStock 2027 screener ($(TZ='Asia/Ho_Chi_Minh' date '+%Y-%m-%d %H:%M VN'))"
+            git push
+          fi

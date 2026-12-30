@@ -1,0 +1,26 @@
+{
+  "name": "AhTuan68 VNStock 2027",
+  "short_name": "AhTuan68",
+  "description": "Bộ lọc cổ phiếu Việt Nam 4 Tầng 2027 & Dòng tiền lớn — Created by AhTuan68",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

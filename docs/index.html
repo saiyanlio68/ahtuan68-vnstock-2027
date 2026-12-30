@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AhTuan68 VNStock 2027 — Bộ Lọc Cổ Phiếu & Dòng Tiền</title>
+  <meta name="description" content="Ứng dụng lọc cổ phiếu Việt Nam 4 Tầng 2027 & Săn dòng tiền lớn — Created by AhTuan68" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AhTuan68" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Mobile App Header with Copyright -->
+  <header class="app-header">
+    <div class="header-row">
+      <div class="brand-wrap">
+        <img src="icons/icon-192.png" alt="AhTuan68" class="brand-logo" />
+        <div style="min-width:0">
+          <div class="brand-title">
+            <span>VNStock 2027</span>
+            <span class="copyright-badge">Created by AhTuan68</span>
+          </div>
+          <div class="header-sub" id="headerMeta">
+            <span>Đang tải dữ liệu thị trường...</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0">
+        <button id="refreshBtn" class="icon-btn" title="Tải dữ liệu mới nhất">🔄</button>
+        <button id="themeBtn" class="icon-btn" title="Đổi giao diện Sáng/Tối">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Install-to-Phone Banner -->
+    <div id="installBanner" class="install-banner hidden">
+      <div style="min-width:0">
+        <div style="font-size:13px;font-weight:800">📲 Cài thành App trên điện thoại</div>
+        <div id="installHint" style="font-size:11.5px;color:var(--muted);margin-top:2px">
+          Mở full-screen như ứng dụng gốc, tự động cập nhật dữ liệu mỗi ngày.
+        </div>
+      </div>
+      <button id="installBtn" class="install-btn">Cài ngay</button>
+    </div>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid" id="kpiGrid">
+      <div class="kpi-card">
+        <div class="kpi-label">VN-Index</div>
+        <div class="kpi-val tabular" id="kpiVni">--</div>
+        <div class="kpi-sub tabular" id="kpiVniSub">--</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Rổ Vàng 2027</div>
+        <div class="kpi-val tabular text-gold" id="kpiGolden">--</div>
+        <div class="kpi-sub" id="kpiGoldenSub">Đạt chuẩn Pháo đài</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Dòng tiền mạnh</div>
+        <div class="kpi-val tabular text-green" id="kpiStrong">--</div>
+        <div class="kpi-sub">RS dương & tiền vào</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Cổ tức TM ≥ 7%</div>
+        <div class="kpi-val tabular" style="color:var(--primary)" id="kpiDiv">--</div>
+        <div class="kpi-sub" id="kpiNetCash">Net Cash: --</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: RỔ VÀNG 2027 -->
+    <section id="tab-golden">
+      <div class="search-bar">
+        <input id="searchInput" class="input" type="search" placeholder="Tìm mã CP (VD: VNM, QTP, NT2, FPT)..." />
+      </div>
+
+      <div class="chips" id="quickChips">
+        <button class="chip active" data-filter="all">🏆 Tất cả</button>
+        <button class="chip" data-filter="strong">🔥 Dòng tiền mạnh</button>
+        <button class="chip" data-filter="fortress">🛡 Pháo đài tích lũy</button>
+        <button class="chip" data-filter="highdiv">💰 Cổ tức ≥ 7%</button>
+        <button class="chip" data-filter="netcash">💵 Net Cash</button>
+        <button class="chip" data-filter="foreign">🌍 Ngoại gom 5D</button>
+      </div>
+
+      <div class="filter-row">
+        <select id="sectorSelect" class="select">
+          <option value="">Tất cả nhóm ngành</option>
+        </select>
+        <select id="sortSelect" class="select">
+          <option value="total_score">Xếp: Tổng điểm /100</option>
+          <option value="score_smart_money">Xếp: Dòng tiền lớn</option>
+          <option value="rs_20d_vs_vni">Xếp: RS 20D mạnh nhất</option>
+          <option value="foreign_net_5d_bn">Xếp: Khối ngoại 5D</option>
+          <option value="dividend_yield_pct">Xếp: Cổ tức TM cao</option>
+          <option value="net_debt_to_equity_pct">Xếp: Net Cash mạnh nhất</option>
+          <option value="pe">Xếp: P/E rẻ nhất</option>
+        </select>
+      </div>
+
+      <div class="legend-row">
+        <span><i class="dot" style="background:var(--c1)"></i>T1 Ngành /20</span>
+        <span><i class="dot" style="background:var(--c2)"></i>T2 Dòng tiền /35</span>
+        <span><i class="dot" style="background:var(--c3)"></i>T3 Pháo đài /25</span>
+        <span><i class="dot" style="background:var(--c4)"></i>T4 Cổ tức /20</span>
+      </div>
+
+      <div id="goldenList" class="stock-list"></div>
+    </section>
+
+    <!-- TAB 2: DÒNG TIỀN 15 NHÓM NGÀNH -->
+    <section id="tab-sectors" class="hidden">
+      <div class="settings-card" style="margin-bottom:10px">
+        <h3>🌊 Bản đồ Dòng tiền & RS 20 phiên theo Ngành</h3>
+        <div class="text-muted" style="font-size:12px">
+          So sánh trực tiếp sức mạnh tương đối của 15 nhóm ngành với VN-Index. Ngành có RS dương + Khối ngoại gom là nơi dòng tiền lớn đang trú ẩn.
+        </div>
+      </div>
+      <div id="sectorList"></div>
+    </section>
+
+    <!-- TAB 3: WATCHLIST & TRA CỨU TOÀN SÀN -->
+    <section id="tab-watchlist" class="hidden">
+      <div class="settings-card">
+        <h3>⭐ Danh mục theo dõi của bạn</h3>
+        <div class="text-muted" style="font-size:12px">
+          Nhấn biểu tượng ☆ trên bất kỳ mã nào để lưu vào máy. Dưới đây bạn cũng có thể tra cứu nhanh toàn bộ 145 mã (kể cả mã bị loại lọc cứng để biết lý do).
+        </div>
+      </div>
+
+      <div id="watchlistContainer" class="stock-list" style="margin-bottom:16px"></div>
+
+      <div class="settings-card">
+        <h3>🔍 Tra cứu toàn thị trường (145 mã đã quét)</h3>
+        <div class="search-bar" style="margin-top:8px;margin-bottom:0">
+          <input id="allSearchInput" class="input" type="search" placeholder="Nhập mã bất kỳ (VD: HPG, SSI, VHM, BVH, POW)..." />
+        </div>
+      </div>
+      <div id="allSearchResults" class="stock-list"></div>
+    </section>
+
+    <!-- TAB 4: HỆ THỐNG & CÀI ĐẶT -->
+    <section id="tab-settings" class="hidden">
+      <div class="settings-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <div>
+            <div style="font-size:16px;font-weight:800">VNStock 2027 Screener</div>
+            <div class="copyright-badge" style="margin-top:4px">Created by AhTuan68</div>
+          </div>
+          <img src="icons/icon-192.png" alt="AT68" style="width:46px;height:46px;border-radius:12px;border:1px solid var(--gold)" />
+        </div>
+        <p class="text-muted" style="font-size:12.5px;margin:10px 0 0">
+          Ứng dụng cá nhân hóa bộ lọc 4 Tầng cho bối cảnh thiếu vốn 2027: Ưu tiên ngành phòng thủ/hưởng lợi lãi suất cao, săn dòng tiền lớn, tài chính pháo đài (Net Cash) và cổ tức tiền mặt cao.
+        </p>
+      </div>
+
+      <div class="settings-card">
+        <h3>⚡ Tự động cập nhật hàng ngày</h3>
+        <div style="font-size:12.5px;color:var(--muted);line-height:1.6">
+          • <b>Lịch chạy tự động (GitHub Actions):</b> Thứ 2 – Thứ 6 lúc <b>11:35</b> (giữa phiên) và <b>15:15</b> (cuối phiên, giờ VN).<br />
+          • <b>Lần cập nhật gần nhất:</b> <span id="settingsUpdated" style="color:var(--text);font-weight:700">--</span><br />
+          • Bạn mở app lúc nào cũng có sẵn dữ liệu mới nhất, không cần chạy tay.
+        </div>
+        <div class="action-row">
+          <a class="btn-link btn-primary" href="https://github.com/saiyanlio68/ahtuan68-vnstock-2027/actions/workflows/daily_scan.yml" target="_blank" rel="noopener">▶️ Quét ngay (Actions)</a>
+          <a class="btn-link btn-outline" href="https://github.com/saiyanlio68/ahtuan68-vnstock-2027" target="_blank" rel="noopener">💻 Mã nguồn GitHub</a>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h3>📲 Cách cài thành App trên điện thoại</h3>
+        <div style="font-size:12.5px;color:var(--muted);line-height:1.65">
+          <b>Trên iPhone (Safari):</b><br />
+          1. Mở link này bằng trình duyệt <b>Safari</b>.<br />
+          2. Bấm nút <b>Chia sẻ (⬆️)</b> ở thanh dưới → chọn <b>"Thêm vào MH chính" (Add to Home Screen)</b> → Bấm <b>Thêm</b>.<br /><br />
+          <b>Trên Android (Chrome):</b><br />
+          1. Bấm nút <b>"Cài ngay"</b> ở đầu trang (hoặc menu <b>⋮</b> → <b>"Cài đặt ứng dụng"</b>).<br />
+          2. Biểu tượng <b>AhTuan68</b> sẽ xuất hiện ngay trên màn hình chính!
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h3>📐 Công thức chấm điểm 4 Tầng (100 điểm)</h3>
+        <div style="font-size:12.5px;color:var(--muted);line-height:1.65">
+          • <b>Tầng 1 — Ngành vĩ mô 2027 (20đ):</b> Ưu tiên Bảo hiểm, Điện, Nước, Cảng biển, KCN quỹ đất sạch; loại nhóm BĐS vay nợ cao.<br />
+          • <b>Tầng 2 — Dòng tiền lớn (35đ):</b> RS 20D/60D vượt VN-Index, tăng trưởng thanh khoản 5D/20D, khối ngoại mua ròng, lọc tránh đu đỉnh (RSI & MA20).<br />
+          • <b>Tầng 3 — Tài chính Pháo đài (25đ):</b> Thưởng tối đa cho doanh nghiệp <b>Net Cash</b> (Tiền & tiền gửi &gt; Tổng nợ vay), ROE cao, P/E &amp; P/B an toàn.<br />
+          • <b>Tầng 4 — Cổ tức tiền mặt (20đ):</b> Cổ tức tiền mặt thực tế cao (≥ 5%–8%+) và trả đều đặn nhiều năm.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Native Mobile Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-tab="golden">
+        <span class="nav-ic">🏆</span>
+        <span>Rổ Vàng</span>
+      </button>
+      <button class="nav-btn" data-tab="sectors">
+        <span class="nav-ic">🌊</span>
+        <span>Ngành</span>
+      </button>
+      <button class="nav-btn" data-tab="watchlist">
+        <span class="nav-ic">⭐</span>
+        <span>Theo dõi</span>
+      </button>
+      <button class="nav-btn" data-tab="settings">
+        <span class="nav-ic">⚙️</span>
+        <span>Cài đặt</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Stock Detail Bottom Sheet -->
+  <div id="detailModal" class="modal-backdrop hidden">
+    <div class="sheet" id="detailSheet"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
